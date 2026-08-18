@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Repaso Grado 9° · Informática · CASD José Prudencio Padilla</title>
+<style>
+  :root {
+    --verde:#1a7f5a; --verde-claro:#e8f5ee; --verde-hover:#156848;
+    --azul:#1a5f9e; --azul-claro:#e8f0fb; --morado:#6b3fa0; --morado-claro:#f0eafa;
+    --naranja:#c85f0a; --naranja-claro:#fdf0e6;
+    --rojo:#c0392b; --amarillo:#e6b800;
+    --gris-bg:#f5f6f8; --gris-borde:#dde1e8; --gris-texto:#4a4e5a;
+    --blanco:#ffffff; --negro:#1a1c22;
+    --radio:12px; --sombra:0 4px 18px rgba(0,0,0,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gris-bg);color:var(--negro);line-height:1.6;}
+
+  /* ── HEADER ─────────────────────────────── */
+  header{background:linear-gradient(135deg,var(--verde) 0%,#0d5c3e 100%);color:#fff;padding:28px 24px 20px;text-align:center;}
+  header .inst{font-size:.78rem;opacity:.8;text-transform:uppercase;letter-spacing:.08em;}
+  header h1{font-size:1.6rem;font-weight:800;margin:6px 0 4px;}
+  header .sub{font-size:.9rem;opacity:.85;}
+  .badge-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  .badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:4px 14px;font-size:.78rem;font-weight:600;}
+
+  /* ── NAV TABS ──────────────────────────── */
+  nav.tabs{display:flex;gap:0;border-bottom:3px solid var(--gris-borde);background:#fff;overflow-x:auto;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+  nav.tabs button{flex:1;min-width:140px;padding:14px 10px;border:none;background:none;font-size:.88rem;font-weight:600;color:var(--gris-texto);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-3px;transition:all .2s;white-space:nowrap;}
+  nav.tabs button.active{color:var(--verde);border-bottom-color:var(--verde);background:var(--verde-claro);}
+  nav.tabs button:hover:not(.active){background:#f0f0f0;}
+
+  /* ── MAIN LAYOUT ───────────────────────── */
+  main{max-width:900px;margin:0 auto;padding:24px 16px 60px;}
+  section.tab-content{display:none;}
+  section.tab-content.active{display:block;}
+
+  /* ── CARDS ─────────────────────────────── */
+  .card{background:#fff;border-radius:var(--radio);box-shadow:var(--sombra);padding:24px;margin-bottom:20px;border-left:5px solid var(--verde);}
+  .card.azul{border-left-color:var(--azul);}
+  .card.morado{border-left-color:var(--morado);}
+  .card.naranja{border-left-color:var(--naranja);}
+  .card h2{font-size:1.15rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .card h3{font-size:.98rem;font-weight:700;margin:16px 0 8px;color:var(--gris-texto);}
+  .card p,.card li{font-size:.93rem;color:#333;margin-bottom:6px;}
+  .card ul{padding-left:18px;}
+
+  /* ── SIMBOLOGÍA DIAGRAMA ──────────────── */
+  .simbolos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px;}
+  .simbolo-card{border:2px solid var(--gris-borde);border-radius:10px;padding:14px 10px;text-align:center;background:#fafafa;transition:box-shadow .2s;}
+  .simbolo-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.12);}
+  .simbolo-card svg{display:block;margin:0 auto 8px;}
+  .simbolo-card .nombre{font-weight:700;font-size:.85rem;color:var(--verde);}
+  .simbolo-card .desc{font-size:.78rem;color:#555;margin-top:4px;}
+
+  /* ── FLOWCHART INTERACTIVO ────────────── */
+  .flowchart-wrap{overflow-x:auto;padding:10px 0;}
+  svg.flow{display:block;margin:0 auto;}
+
+  /* ── EJERCICIO ARRASTRAR ──────────────── */
+  .drag-zone{border:2px dashed var(--gris-borde);border-radius:10px;min-height:50px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;transition:border-color .2s;}
+  .drag-zone.over{border-color:var(--verde);background:var(--verde-claro);}
+  .drag-chip{background:var(--azul-claro);border:2px solid var(--azul);color:var(--azul);border-radius:20px;padding:6px 16px;font-size:.84rem;font-weight:600;cursor:grab;user-select:none;transition:transform .15s,opacity .15s;}
+  .drag-chip:active{cursor:grabbing;opacity:.7;}
+  .drag-chip.correcto{background:#e8f5ee;border-color:var(--verde);color:var(--verde);}
+  .drag-chip.incorrecto{background:#fdecea;border-color:var(--rojo);color:var(--rojo);}
+
+  /* ── QUIZ ─────────────────────────────── */
+  .quiz-pregunta{background:#fff;border:2px solid var(--gris-borde);border-radius:10px;padding:18px;margin-bottom:14px;}
+  .quiz-pregunta p{font-weight:600;font-size:.94rem;margin-bottom:12px;}
+  .opciones{display:flex;flex-direction:column;gap:8px;}
+  .opcion{display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid var(--gris-borde);border-radius:8px;cursor:pointer;transition:all .2s;font-size:.88rem;}
+  .opcion:hover{border-color:var(--azul);background:var(--azul-claro);}
+  .opcion.seleccionada{border-color:var(--azul);background:var(--azul-claro);}
+  .opcion.correcta{border-color:var(--verde)!important;background:var(--verde-claro)!important;}
+  .opcion.incorrecta{border-color:var(--rojo)!important;background:#fdecea!important;}
+  .opcion input[type=radio]{accent-color:var(--verde);}
+  .btn-verificar{background:var(--verde);color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:.9rem;font-weight:700;cursor:pointer;margin-top:10px;transition:background .2s;}
+  .btn-verificar:hover{background:var(--verde-hover);}
+  .feedback{margin-top:10px;padding:10px 14px;border-radius:8px;font-size:.88rem;font-weight:600;display:none;}
+  .feedback.ok{background:var(--verde-claro);color:var(--verde);display:block;}
+  .feedback.mal{background:#fdecea;color:var(--rojo);display:block;}
+  .btn-reset{background:#fff;color:var(--gris-texto);border:2px solid var(--gris-borde);border-radius:8px;padding:8px 18px;font-size:.85rem;font-weight:600;cursor:pointer;margin-left:10px;}
+
+  /* ── SCORE ─────────────────────────────── */
+  .score-box{background:linear-gradient(135deg,var(--verde),#0d5c3e);color:#fff;border-radius:var(--radio);padding:22px;text-align:center;margin-top:16px;display:none;}
+  .score-box .numero{font-size:3rem;font-weight:900;}
+  .score-box .label{font-size:.9rem;opacity:.85;}
+
+  /* ── ESCENARIOS ───────────────────────── */
+  .escenario{background:linear-gradient(135deg,var(--naranja-claro),#fff9f0);border:2px solid #e8b87a;border-radius:12px;padding:20px;margin-bottom:16px;}
+  .escenario .titulo{font-weight:800;font-size:1rem;color:var(--naranja);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+  .escenario textarea{width:100%;border:2px solid var(--gris-borde);border-radius:8px;padding:10px;font-size:.88rem;font-family:inherit;resize:vertical;margin-top:8px;min-height:80px;}
+  .escenario textarea:focus{outline:none;border-color:var(--naranja);}
+
+  /* ── TABLA ODS ────────────────────────── */
+  table.ods{width:100%;border-collapse:collapse;font-size:.87rem;margin-top:12px;}
+  table.ods th{background:var(--azul);color:#fff;padding:10px 12px;text-align:left;}
+  table.ods td{padding:10px 12px;border-bottom:1px solid var(--gris-borde);}
+  table.ods tr:nth-child(even){background:#f0f5ff;}
+  table.ods tr:hover{background:var(--azul-claro);}
+
+  /* ── MICRO:BIT VISUAL ─────────────────── */
+  .microbit-diagram{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;margin-top:12px;}
+  .microbit-svg-wrap{flex:0 0 auto;}
+  .partes-lista{flex:1;min-width:220px;}
+  .parte-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--gris-borde);}
+  .parte-num{background:var(--morado);color:#fff;border-radius:50%;width:24px;height:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;}
+  .parte-texto .parte-nombre{font-weight:700;font-size:.88rem;color:var(--morado);}
+  .parte-texto .parte-desc{font-size:.8rem;color:#555;}
+
+  /* ── COMPLETA EL DIAGRAMA ─────────────── */
+  .blank{display:inline-block;min-width:120px;border-bottom:2px solid var(--verde);margin:0 4px;text-align:center;padding:2px 6px;font-weight:700;color:var(--verde);background:var(--verde-claro);border-radius:4px;cursor:pointer;}
+  .blank-select{display:inline-block;margin:0 4px;}
+  .blank-select select{border:2px solid var(--verde);border-radius:6px;padding:3px 8px;font-size:.88rem;font-weight:600;color:var(--verde);background:var(--verde-claro);cursor:pointer;}
+
+  /* ── PUNTAJE FINAL ────────────────────── */
+  #puntaje-final{background:linear-gradient(135deg,#1a5f9e,#0d3d6e);color:#fff;border-radius:var(--radio);padding:28px;text-align:center;margin-top:20px;}
+  #puntaje-final h2{font-size:1.4rem;margin-bottom:8px;}
+  #puntaje-final .gran-numero{font-size:4rem;font-weight:900;margin:10px 0;}
+  .barra-progreso{background:rgba(255,255,255,.2);border-radius:30px;height:18px;margin-top:12px;overflow:hidden;}
+  .barra-fill{height:100%;border-radius:30px;background:linear-gradient(90deg,#4ddb8f,#1de07d);transition:width 1s ease;}
+
+  /* ── REGISTRO ESTUDIANTE ──────────────── */
+  .registro-bar{background:#fff;border-bottom:3px solid var(--verde);padding:14px 20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+  .registro-bar label{font-size:.82rem;font-weight:700;color:var(--gris-texto);}
+  .registro-bar input,.registro-bar select{border:2px solid var(--gris-borde);border-radius:8px;padding:7px 12px;font-size:.88rem;font-family:inherit;outline:none;transition:border-color .2s;background:#fafafa;}
+  .registro-bar input:focus,.registro-bar select:focus{border-color:var(--verde);}
+  .registro-bar input{min-width:220px;}
+  .registro-bar .req{color:var(--rojo);font-weight:700;}
+  .registro-ok{display:none;background:var(--verde-claro);color:var(--verde);border-radius:8px;padding:6px 14px;font-size:.83rem;font-weight:700;align-items:center;gap:6px;}
+
+  /* ── MODAL EXPORTAR ───────────────────── */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;}
+  .modal-box{background:#fff;border-radius:var(--radio);max-width:700px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+  .modal-header{background:linear-gradient(135deg,var(--verde),#0d5c3e);color:#fff;padding:20px 24px;border-radius:var(--radio) var(--radio) 0 0;display:flex;justify-content:space-between;align-items:center;}
+  .modal-header h3{font-size:1.1rem;font-weight:800;}
+  .modal-close{background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .modal-body{padding:20px 24px;}
+  .reporte-bloque{background:#f8f9fb;border:1px solid var(--gris-borde);border-radius:8px;padding:14px;margin-bottom:12px;font-size:.84rem;}
+  .reporte-bloque h4{font-weight:700;color:var(--verde);margin-bottom:8px;font-size:.9rem;}
+  .reporte-item{padding:5px 0;border-bottom:1px dashed #ddd;display:flex;gap:8px;}
+  .reporte-item:last-child{border:none;}
+  .reporte-item .ri-label{color:#666;min-width:130px;flex-shrink:0;font-size:.82rem;}
+  .reporte-item .ri-val{font-weight:600;color:var(--negro);}
+  .btn-copiar{background:var(--azul);color:#fff;border:none;border-radius:8px;padding:11px 22px;font-size:.9rem;font-weight:700;cursor:pointer;transition:background .2s;}
+  .btn-copiar:hover{background:#154d82;}
+  .btn-email{background:var(--naranja);color:#fff;border:none;border-radius:8px;padding:11px 22px;font-size:.9rem;font-weight:700;cursor:pointer;transition:background .2s;}
+  .btn-email:hover{background:#a84e08;}
+  .copiado-msg{display:none;color:var(--verde);font-weight:700;font-size:.85rem;margin-left:10px;}
+
+  /* ── RESPONSIVE ───────────────────────── */
+  @media(max-width:600px){
+    header h1{font-size:1.25rem;}
+    nav.tabs button{font-size:.8rem;padding:12px 8px;}
+    .card{padding:16px;}
+    .simbolos-grid{grid-template-columns:repeat(2,1fr);}
+    .registro-bar{flex-direction:column;align-items:stretch;}
+    .registro-bar input{min-width:unset;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="inst">Institución Educativa CASD José Prudencio Padilla · Barrancabermeja</div>
+  <h1>📚 Repaso Prueba de Saberes · Grado 9°</h1>
+  <div class="sub">Informática · 3er Período 2026</div>
+  <div class="badge-row">
+    <span class="badge">🔷 Diagramas de Flujo</span>
+    <span class="badge">🌿 ODS</span>
+    <span class="badge">⚡ Micro:bit</span>
+  </div>
+</header>
+
+<!-- ── BARRA DE REGISTRO ─────────────────────────── -->
+<div class="registro-bar" id="registro-bar">
+  <div style="display:flex;flex-direction:column;gap:3px;">
+    <label for="est-nombre">Nombres y apellidos <span class="req">*</span></label>
+    <input id="est-nombre" type="text" placeholder="Ej: Laura Daniela Pérez García" maxlength="80" oninput="actualizarRegistro()"/>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:3px;">
+    <label for="est-grado">Grado <span class="req">*</span></label>
+    <select id="est-grado" onchange="actualizarRegistro()">
+      <option value="">-- selecciona --</option>
+      <option>901</option><option>902</option><option>903</option>
+      <option>904</option><option>905</option><option>906</option><option>907</option>
+    </select>
+  </div>
+  <div class="registro-ok" id="registro-ok">✅ Registrado</div>
+</div>
+<!-- AVISO si no se ha registrado -->
+<div id="aviso-registro" style="background:#fff3cd;border-bottom:3px solid var(--amarillo);padding:10px 20px;text-align:center;font-size:.86rem;font-weight:600;color:#7a5800;">
+  ⚠️ Ingresa tu <strong>nombre completo</strong> y <strong>grado</strong> antes de comenzar.
+</div>
+
+<nav class="tabs" role="tablist">
+  <button class="active" onclick="cambiarTab('flujo',this)">🔷 Diagramas de Flujo</button>
+  <button onclick="cambiarTab('ods',this)">🌿 ODS</button>
+  <button onclick="cambiarTab('microbit',this)">⚡ Micro:bit</button>
+  <button onclick="cambiarTab('escenarios',this)">🧠 Escenarios</button>
+  <button onclick="cambiarTab('quiz',this)">✅ Quiz Final</button>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════
+     SECCIÓN 1: DIAGRAMAS DE FLUJO
+═══════════════════════════════════════════════ -->
+<section class="tab-content active" id="tab-flujo">
+
+  <!-- Teoría: Simbología -->
+  <div class="card">
+    <h2>🔷 Simbología de los Diagramas de Flujo</h2>
+    <p>Un diagrama de flujo es la <strong>representación gráfica de un algoritmo</strong> paso a paso. Cada figura tiene un significado específico:</p>
+    <div class="simbolos-grid">
+      <div class="simbolo-card">
+        <svg width="80" height="44"><ellipse cx="40" cy="22" rx="36" ry="18" fill="none" stroke="#1a7f5a" stroke-width="2.5"/></svg>
+        <div class="nombre">Óvalo</div>
+        <div class="desc">Indica el <strong>Inicio</strong> o el <strong>Final</strong> del diagrama</div>
+      </div>
+      <div class="simbolo-card">
+        <svg width="80" height="44"><rect x="8" y="10" width="64" height="28" rx="2" fill="none" stroke="#1a5f9e" stroke-width="2.5"/></svg>
+        <div class="nombre">Rectángulo</div>
+        <div class="desc">Representa una <strong>acción o proceso</strong> a realizar</div>
+      </div>
+      <div class="simbolo-card">
+        <svg width="80" height="50"><polygon points="40,5 75,25 40,45 5,25" fill="none" stroke="#c85f0a" stroke-width="2.5"/></svg>
+        <div class="nombre">Rombo</div>
+        <div class="desc">Representa una <strong>decisión</strong> con dos caminos (Sí/No)</div>
+      </div>
+      <div class="simbolo-card">
+        <svg width="80" height="44"><polygon points="16,10 72,10 64,36 8,36" fill="none" stroke="#6b3fa0" stroke-width="2.5"/></svg>
+        <div class="nombre">Paralelogramo</div>
+        <div class="desc">Representa la <strong>entrada o salida</strong> de datos</div>
+      </div>
+      <div class="simbolo-card">
+        <svg width="80" height="44">
+          <line x1="10" y1="22" x2="70" y2="22" stroke="#555" stroke-width="2.5" marker-end="url(#arr)"/>
+          <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#555"/></marker></defs>
+        </svg>
+        <div class="nombre">Flecha</div>
+        <div class="desc">Muestra la <strong>dirección y orden</strong> del flujo</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ejercicio 1: Relacionar simbología -->
+  <div class="card azul">
+    <h2>🎯 Ejercicio 1 · Relaciona el símbolo con su función</h2>
+    <p>Arrastra cada función al símbolo correcto:</p>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;">
+      <!-- Banco de fichas -->
+      <div style="flex:1;min-width:200px;">
+        <h3>📦 Banco de funciones</h3>
+        <div id="banco-flujo" class="drag-zone" style="min-height:160px;">
+          <div class="drag-chip" draggable="true" data-val="inicio-fin" ondragstart="dragStart(event)">Inicio / Final</div>
+          <div class="drag-chip" draggable="true" data-val="proceso" ondragstart="dragStart(event)">Acción / Proceso</div>
+          <div class="drag-chip" draggable="true" data-val="decision" ondragstart="dragStart(event)">Decisión Sí/No</div>
+          <div class="drag-chip" draggable="true" data-val="datos" ondragstart="dragStart(event)">Entrada/Salida</div>
+          <div class="drag-chip" draggable="true" data-val="flujo" ondragstart="dragStart(event)">Dirección del flujo</div>
+        </div>
+      </div>
+      <!-- Slots -->
+      <div style="flex:2;min-width:240px;">
+        <h3>🎯 Destinos</h3>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <svg width="60" height="34"><ellipse cx="30" cy="17" rx="26" ry="13" fill="none" stroke="#1a7f5a" stroke-width="2"/></svg>
+            <div class="drag-zone" data-espera="inicio-fin" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="drop(event,this)" style="flex:1;min-height:38px;"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <svg width="60" height="34"><rect x="5" y="7" width="50" height="22" fill="none" stroke="#1a5f9e" stroke-width="2"/></svg>
+            <div class="drag-zone" data-espera="proceso" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="drop(event,this)" style="flex:1;min-height:38px;"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <svg width="60" height="38"><polygon points="30,4 56,19 30,34 4,19" fill="none" stroke="#c85f0a" stroke-width="2"/></svg>
+            <div class="drag-zone" data-espera="decision" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="drop(event,this)" style="flex:1;min-height:38px;"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <svg width="60" height="34"><polygon points="12,7 54,7 48,27 6,27" fill="none" stroke="#6b3fa0" stroke-width="2"/></svg>
+            <div class="drag-zone" data-espera="datos" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="drop(event,this)" style="flex:1;min-height:38px;"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <svg width="60" height="20"><defs><marker id="a2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#555"/></marker></defs><line x1="5" y1="10" x2="52" y2="10" stroke="#555" stroke-width="2" marker-end="url(#a2)"/></svg>
+            <div class="drag-zone" data-espera="flujo" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="drop(event,this)" style="flex:1;min-height:38px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="fb-drag" class="feedback"></div>
+  </div>
+
+  <!-- Diagrama animado: Lavarse las manos -->
+  <div class="card">
+    <h2>📊 Ejemplo Visual · Diagrama: Lavarse las Manos</h2>
+    <p>Observa cómo se representa paso a paso una tarea cotidiana. Los pasos van en orden lógico del <strong>1 al 5</strong>:</p>
+    <div class="flowchart-wrap">
+      <svg class="flow" width="320" height="520" viewBox="0 0 320 520">
+        <defs>
+          <marker id="flarr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#1a7f5a"/>
+          </marker>
+        </defs>
+        <!-- INICIO -->
+        <ellipse cx="160" cy="34" rx="70" ry="22" fill="#e8f5ee" stroke="#1a7f5a" stroke-width="2"/>
+        <text x="160" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="#1a7f5a">INICIO</text>
+        <line x1="160" y1="56" x2="160" y2="78" stroke="#1a7f5a" stroke-width="2" marker-end="url(#flarr)"/>
+
+        <!-- Paso 1 -->
+        <rect x="70" y="80" width="180" height="40" rx="4" fill="#fff" stroke="#1a5f9e" stroke-width="2"/>
+        <text x="160" y="96" text-anchor="middle" font-size="11" fill="#1a5f9e" font-weight="600">1. Abrir la llave del agua</text>
+        <text x="160" y="111" text-anchor="middle" font-size="11" fill="#1a5f9e">y mojarse las manos</text>
+        <line x1="160" y1="120" x2="160" y2="142" stroke="#1a7f5a" stroke-width="2" marker-end="url(#flarr)"/>
+
+        <!-- Paso 2 -->
+        <rect x="70" y="144" width="180" height="40" rx="4" fill="#fff" stroke="#1a5f9e" stroke-width="2"/>
+        <text x="160" y="160" text-anchor="middle" font-size="11" fill="#1a5f9e" font-weight="600">2. Aplicarse jabón en</text>
+        <text x="160" y="175" text-anchor="middle" font-size="11" fill="#1a5f9e">las palmas</text>
+        <line x1="160" y1="184" x2="160" y2="206" stroke="#1a7f5a" stroke-width="2" marker-end="url(#flarr)"/>
+
+        <!-- Paso 3 -->
+        <rect x="70" y="208" width="180" height="40" rx="4" fill="#fff" stroke="#1a5f9e" stroke-width="2"/>
+        <text x="160" y="224" text-anchor="middle" font-size="11" fill="#1a5f9e" font-weight="600">3. Frotar las manos</text>
+        <text x="160" y="239" text-anchor="middle" font-size="11" fill="#1a5f9e">haciendo espuma</text>
+        <line x1="160" y1="248" x2="160" y2="270" stroke="#1a7f5a" stroke-width="2" marker-end="url(#flarr)"/>
+
+        <!-- Paso 4 -->
+        <rect x="60" y="272" width="200" height="40" rx="4" fill="#fff" stroke="#1a5f9e" stroke-width="2"/>
+        <text x="160" y="288" text-anchor="middle" font-size="11" fill="#1a5f9e" font-weight="600">4. Enjuagar con agua</text>
+        <text x="160" y="303" text-anchor="middle" font-size="11" fill="#1a5f9e">hasta quitar el jabón</text>
+        <line x1="160" y1="312" x2="160" y2="334" stroke="#1a7f5a" stroke-width="2" marker-end="url(#flarr)"/>
+
+        <!-- Paso 5 -->
+        <rect x="70" y="336" width="180" height="40" rx="4" fill="#fff" stroke="#1a5f9e" stroke-width="2"/>
+        <text x="160" y="352" text-anchor="middle" font-size="11" fill="#1a5f9e" font-weight="600">5. Secarse con</text>
+        <text x="160" y="367" text-anchor="middle" font-size="11" fill="#1a5f9e">una toalla</text>
+        <line x1="160" y1="376" x2="160" y2="398" stroke="#1a7f5a" stroke-width="2" marker-end="url(#flarr)"/>
+
+        <!-- FIN -->
+        <ellipse cx="160" cy="420" rx="70" ry="22" fill="#e8f5ee" stroke="#1a7f5a" stroke-width="2"/>
+        <text x="160" y="425" text-anchor="middle" font-size="12" font-weight="700" fill="#1a7f5a">FIN</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Diagrama con decisión -->
+  <div class="card azul">
+    <h2>🌦️ Diagrama con Decisión · ¿Llevar paraguas?</h2>
+    <p>Observa cómo el <strong>rombo de decisión</strong> crea dos caminos posibles según la condición:</p>
+    <div class="flowchart-wrap">
+      <svg class="flow" width="380" height="440" viewBox="0 0 380 440">
+        <defs>
+          <marker id="farr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#1a5f9e"/>
+          </marker>
+        </defs>
+        <ellipse cx="190" cy="28" rx="70" ry="20" fill="#e8f0fb" stroke="#1a5f9e" stroke-width="2"/>
+        <text x="190" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#1a5f9e">INICIO</text>
+        <line x1="190" y1="48" x2="190" y2="68" stroke="#1a5f9e" stroke-width="2" marker-end="url(#farr2)"/>
+
+        <rect x="100" y="70" width="180" height="38" rx="4" fill="#fff" stroke="#1a5f9e" stroke-width="2"/>
+        <text x="190" y="86" text-anchor="middle" font-size="11" fill="#1a5f9e" font-weight="600">Salir de casa</text>
+        <text x="190" y="101" text-anchor="middle" font-size="11" fill="#1a5f9e">para ir al colegio</text>
+        <line x1="190" y1="108" x2="190" y2="130" stroke="#1a5f9e" stroke-width="2" marker-end="url(#farr2)"/>
+
+        <!-- Rombo -->
+        <polygon points="190,132 270,170 190,208 110,170" fill="#fff9f0" stroke="#c85f0a" stroke-width="2.5"/>
+        <text x="190" y="166" text-anchor="middle" font-size="10" fill="#c85f0a" font-weight="700">¿El cielo está</text>
+        <text x="190" y="180" text-anchor="middle" font-size="10" fill="#c85f0a" font-weight="700">muy oscuro?</text>
+
+        <!-- Rama SÍ -->
+        <line x1="270" y1="170" x2="310" y2="170" stroke="#1a7f5a" stroke-width="2" marker-end="url(#farr2)"/>
+        <text x="286" y="163" font-size="10" font-weight="700" fill="#1a7f5a">SÍ</text>
+        <rect x="312" y="152" width="60" height="36" rx="4" fill="#e8f5ee" stroke="#1a7f5a" stroke-width="2"/>
+        <text x="342" y="168" text-anchor="middle" font-size="10" fill="#1a7f5a" font-weight="600">Llevar</text>
+        <text x="342" y="182" text-anchor="middle" font-size="10" fill="#1a7f5a" font-weight="600">paraguas</text>
+        <line x1="342" y1="188" x2="342" y2="330" stroke="#1a7f5a" stroke-width="2"/>
+        <line x1="342" y1="330" x2="230" y2="330" stroke="#1a7f5a" stroke-width="2" marker-end="url(#farr2)"/>
+
+        <!-- Rama NO -->
+        <line x1="110" y1="170" x2="60" y2="170" stroke="#c0392b" stroke-width="2" marker-end="url(#farr2)"/>
+        <text x="76" y="163" font-size="10" font-weight="700" fill="#c0392b">NO</text>
+        <rect x="8" y="152" width="50" height="36" rx="4" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+        <text x="33" y="168" text-anchor="middle" font-size="10" fill="#c0392b" font-weight="600">Salir sin</text>
+        <text x="33" y="182" text-anchor="middle" font-size="10" fill="#c0392b" font-weight="600">paraguas</text>
+        <line x1="33" y1="188" x2="33" y2="330" stroke="#c0392b" stroke-width="2"/>
+        <line x1="33" y1="330" x2="150" y2="330" stroke="#c0392b" stroke-width="2" marker-end="url(#farr2)"/>
+
+        <!-- Unión -->
+        <rect x="150" y="312" width="80" height="36" rx="4" fill="#fff" stroke="#1a5f9e" stroke-width="2"/>
+        <text x="190" y="328" text-anchor="middle" font-size="10" fill="#1a5f9e" font-weight="600">Caminar</text>
+        <text x="190" y="342" text-anchor="middle" font-size="10" fill="#1a5f9e" font-weight="600">al colegio</text>
+        <line x1="190" y1="348" x2="190" y2="368" stroke="#1a5f9e" stroke-width="2" marker-end="url(#farr2)"/>
+
+        <ellipse cx="190" cy="390" rx="70" ry="20" fill="#e8f0fb" stroke="#1a5f9e" stroke-width="2"/>
+        <text x="190" y="395" text-anchor="middle" font-size="12" font-weight="700" fill="#1a5f9e">FIN</text>
+      </svg>
+    </div>
+    <div style="background:var(--azul-claro);border-radius:8px;padding:12px;margin-top:10px;">
+      <strong>🔑 Recuerda:</strong> El rombo siempre genera <strong>dos salidas</strong>: una para "Sí" y otra para "No". Las flechas indican por cuál camino sigue el proceso.
+    </div>
+  </div>
+
+  <!-- Ejercicio: Completa el diagrama -->
+  <div class="card naranja">
+    <h2>✏️ Ejercicio 2 · Completa los conceptos clave</h2>
+    <p>Selecciona la palabra correcta del banco para completar cada afirmación:</p>
+    <p style="margin-top:8px;background:#fff3e6;border-radius:8px;padding:10px;font-size:.87rem;">
+      <strong>Banco de palabras:</strong> algoritmo · decisiones · flechas · lógica · procesos
+    </p>
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:12px;font-size:.93rem;">
+      <div>a. Un diagrama de flujo es la representación gráfica de un
+        <span class="blank-select"><select id="b1" onchange="verificarBlanco()">
+          <option value="">-- elige --</option>
+          <option>algoritmo</option><option>proceso</option><option>diagrama</option>
+        </select></span> paso a paso.
+      </div>
+      <div>b. El rombo representa las
+        <span class="blank-select"><select id="b2" onchange="verificarBlanco()">
+          <option value="">-- elige --</option>
+          <option>decisiones</option><option>flechas</option><option>entradas</option>
+        </select></span> dentro del sistema.
+      </div>
+      <div>c. Las
+        <span class="blank-select"><select id="b3" onchange="verificarBlanco()">
+          <option value="">-- elige --</option>
+          <option>flechas</option><option>cajas</option><option>líneas</option>
+        </select></span> indican el sentido del flujo y conectan los símbolos.
+      </div>
+      <div>d. Todo diagrama debe seguir una secuencia
+        <span class="blank-select"><select id="b4" onchange="verificarBlanco()">
+          <option value="">-- elige --</option>
+          <option>lógica</option><option>visual</option><option>aleatoria</option>
+        </select></span> para ser comprensible.
+      </div>
+      <div>e. Los rectángulos se usan para describir acciones o
+        <span class="blank-select"><select id="b5" onchange="verificarBlanco()">
+          <option value="">-- elige --</option>
+          <option>procesos</option><option>decisiones</option><option>datos</option>
+        </select></span> que se ejecutan.
+      </div>
+    </div>
+    <div id="fb-blancos" class="feedback" style="margin-top:14px;"></div>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SECCIÓN 2: ODS
+═══════════════════════════════════════════════ -->
+<section class="tab-content" id="tab-ods">
+
+  <div class="card azul">
+    <h2>🌿 ¿Qué son los ODS?</h2>
+    <p>Los <strong>Objetivos de Desarrollo Sostenible (ODS)</strong> son 17 metas globales establecidas por la ONU en 2015, con horizonte al año 2030. Buscan que el mundo sea más justo, equitativo y sostenible para todos.</p>
+    <div style="background:var(--azul-claro);border-radius:8px;padding:14px;margin-top:12px;">
+      <strong>📌 En este período trabajamos con:</strong>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;">
+        <div style="background:#fff;border-radius:8px;padding:12px 16px;border:2px solid #1a9ec8;flex:1;min-width:180px;">
+          <div style="font-size:1.5rem">💧</div>
+          <div style="font-weight:700;color:#1a9ec8;margin-top:4px;">ODS 6</div>
+          <div style="font-size:.88rem;">Agua Limpia y Saneamiento</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:12px 16px;border:2px solid #3d9c44;flex:1;min-width:180px;">
+          <div style="font-size:1.5rem">🌳</div>
+          <div style="font-weight:700;color:#3d9c44;margin-top:4px;">ODS 15</div>
+          <div style="font-size:.88rem;">Vida de Ecosistemas Terrestres</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de proyectos -->
+  <div class="card">
+    <h2>🔬 Proyectos Micro:bit + ODS</h2>
+    <p>Así se conecta la tecnología con los problemas reales del mundo:</p>
+    <table class="ods">
+      <thead>
+        <tr><th>Nivel</th><th>Proyecto</th><th>ODS</th><th>Sensor usado</th><th>¿Qué hace?</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>🟢 Básico</strong></td>
+          <td>Monitoreo de Cultivos</td>
+          <td>ODS 15</td>
+          <td>Temperatura interna</td>
+          <td>Si la temperatura sube demasiado, los LEDs muestran una "X" de alerta</td>
+        </tr>
+        <tr>
+          <td><strong>🟡 Intermedio</strong></td>
+          <td>Riego Automático</td>
+          <td>ODS 6</td>
+          <td>Sensor de luz</td>
+          <td>Detecta la noche (oscuridad) y activa el riego para evitar la evaporación solar</td>
+        </tr>
+        <tr>
+          <td><strong>🔴 Avanzado</strong></td>
+          <td>Control de Compuertas</td>
+          <td>ODS 6 / 15</td>
+          <td>Botones A y B + servomotor</td>
+          <td>Botón A abre la compuerta; Botón B la cierra para controlar el agua</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Diagrama ODS: Lógica Si/Entonces -->
+  <div class="card morado">
+    <h2>🔄 Lógica Si / Entonces · ODS 6 Riego Automático</h2>
+    <p>El pensamiento computacional se expresa con condiciones <strong>Si... Entonces...</strong>. Así funciona el proyecto de riego:</p>
+    <div class="flowchart-wrap">
+      <svg class="flow" width="360" height="380" viewBox="0 0 360 380">
+        <defs>
+          <marker id="farr3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#6b3fa0"/>
+          </marker>
+        </defs>
+        <ellipse cx="180" cy="28" rx="70" ry="20" fill="#f0eafa" stroke="#6b3fa0" stroke-width="2"/>
+        <text x="180" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#6b3fa0">INICIO</text>
+        <line x1="180" y1="48" x2="180" y2="68" stroke="#6b3fa0" stroke-width="2" marker-end="url(#farr3)"/>
+
+        <!-- Leer sensor -->
+        <polygon points="180,70 250,100 180,130 110,100" fill="#fff9ff" stroke="#6b3fa0" stroke-width="2"/>
+        <text x="180" y="96" text-anchor="middle" font-size="10" fill="#6b3fa0" font-weight="700">¿Sensor de luz</text>
+        <text x="180" y="110" text-anchor="middle" font-size="10" fill="#6b3fa0" font-weight="700">detecta oscuridad?</text>
+
+        <!-- SÍ: activar riego -->
+        <line x1="250" y1="100" x2="300" y2="100" stroke="#1a7f5a" stroke-width="2" marker-end="url(#farr3)"/>
+        <text x="265" y="93" font-size="10" font-weight="700" fill="#1a7f5a">SÍ</text>
+        <rect x="301" y="82" width="52" height="36" rx="4" fill="#e8f5ee" stroke="#1a7f5a" stroke-width="2"/>
+        <text x="327" y="97" text-anchor="middle" font-size="9" fill="#1a7f5a" font-weight="600">Activar</text>
+        <text x="327" y="110" text-anchor="middle" font-size="9" fill="#1a7f5a" font-weight="600">el riego</text>
+        <line x1="327" y1="118" x2="327" y2="250" stroke="#1a7f5a" stroke-width="2"/>
+        <line x1="327" y1="250" x2="220" y2="250" stroke="#1a7f5a" stroke-width="2" marker-end="url(#farr3)"/>
+
+        <!-- NO: esperar -->
+        <line x1="110" y1="100" x2="55" y2="100" stroke="#c0392b" stroke-width="2" marker-end="url(#farr3)"/>
+        <text x="70" y="93" font-size="10" font-weight="700" fill="#c0392b">NO</text>
+        <rect x="8" y="82" width="46" height="36" rx="4" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+        <text x="31" y="97" text-anchor="middle" font-size="9" fill="#c0392b" font-weight="600">Esperar</text>
+        <text x="31" y="110" text-anchor="middle" font-size="9" fill="#c0392b" font-weight="600">5 seg</text>
+        <!-- Ciclo de regreso -->
+        <line x1="31" y1="118" x2="31" y2="160" stroke="#c0392b" stroke-width="2"/>
+        <line x1="31" y1="160" x2="180" y2="160" stroke="#c0392b" stroke-width="2"/>
+        <line x1="180" y1="160" x2="180" y2="138" stroke="#c0392b" stroke-width="2" marker-end="url(#farr3)"/>
+        <text x="100" y="155" font-size="9" fill="#c0392b" font-style="italic">← vuelve a revisar</text>
+
+        <!-- Mostrar en LEDs -->
+        <rect x="148" y="232" width="74" height="36" rx="4" fill="#fff" stroke="#6b3fa0" stroke-width="2"/>
+        <text x="185" y="248" text-anchor="middle" font-size="10" fill="#6b3fa0" font-weight="600">Mostrar</text>
+        <text x="185" y="262" text-anchor="middle" font-size="10" fill="#6b3fa0" font-weight="600">💧 en LEDs</text>
+        <line x1="185" y1="268" x2="185" y2="290" stroke="#6b3fa0" stroke-width="2" marker-end="url(#farr3)"/>
+
+        <ellipse cx="185" cy="312" rx="70" ry="20" fill="#f0eafa" stroke="#6b3fa0" stroke-width="2"/>
+        <text x="185" y="317" text-anchor="middle" font-size="12" font-weight="700" fill="#6b3fa0">FIN</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Ejercicio pensamiento crítico ODS -->
+  <div class="card naranja">
+    <h2>🧩 Ejercicio ODS · Conecta el problema con la solución</h2>
+    <p>Lee cada situación y selecciona el ODS que mejor corresponde:</p>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px;font-size:.9rem;">
+
+      <div class="quiz-pregunta">
+        <p>🌾 En una vereda, los agricultores pierden cultivos porque no saben cuándo la temperatura del suelo es demasiado alta para las plantas.</p>
+        <div class="opciones">
+          <label class="opcion"><input type="radio" name="ods1" value="15"> ODS 15 – Vida de Ecosistemas Terrestres</label>
+          <label class="opcion"><input type="radio" name="ods1" value="6"> ODS 6 – Agua Limpia y Saneamiento</label>
+          <label class="opcion"><input type="radio" name="ods1" value="4"> ODS 4 – Educación de Calidad</label>
+        </div>
+        <button class="btn-verificar" onclick="verificarODS('ods1','15','fb-ods1')">Verificar</button>
+        <div id="fb-ods1" class="feedback"></div>
+      </div>
+
+      <div class="quiz-pregunta">
+        <p>💧 En un barrio de Barrancabermeja, el agua se desperdicia porque el riego de jardines se hace durante el día cuando el sol evapora el agua rápidamente.</p>
+        <div class="opciones">
+          <label class="opcion"><input type="radio" name="ods2" value="15"> ODS 15 – Vida de Ecosistemas Terrestres</label>
+          <label class="opcion"><input type="radio" name="ods2" value="6"> ODS 6 – Agua Limpia y Saneamiento</label>
+          <label class="opcion"><input type="radio" name="ods2" value="11"> ODS 11 – Ciudades Sostenibles</label>
+        </div>
+        <button class="btn-verificar" onclick="verificarODS('ods2','6','fb-ods2')">Verificar</button>
+        <div id="fb-ods2" class="feedback"></div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SECCIÓN 3: MICRO:BIT
+═══════════════════════════════════════════════ -->
+<section class="tab-content" id="tab-microbit">
+
+  <div class="card morado">
+    <h2>⚡ El Micro:bit · Hardware y Software</h2>
+    <p>El Micro:bit es una <strong>computadora pequeña</strong>. Para entenderlo, imagina que es como una persona: tiene un cuerpo (Hardware) y una mente (Software).</p>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;">
+      <div style="flex:1;min-width:160px;background:var(--morado-claro);border-radius:10px;padding:16px;border:2px solid var(--morado);">
+        <div style="font-size:1.6rem;text-align:center;">🤜</div>
+        <div style="font-weight:700;color:var(--morado);text-align:center;margin:6px 0;">HARDWARE</div>
+        <div style="font-size:.85rem;">Es lo que <strong>puedes tocar con tus manos</strong>. El cuerpo físico de la tarjeta.</div>
+        <ul style="font-size:.83rem;margin-top:8px;padding-left:16px;">
+          <li>Botones A y B</li><li>Luces LED</li><li>Sensores</li><li>Procesador</li>
+        </ul>
+      </div>
+      <div style="flex:1;min-width:160px;background:#fff3f0;border-radius:10px;padding:16px;border:2px solid #c85f0a;">
+        <div style="font-size:1.6rem;text-align:center;">🧠</div>
+        <div style="font-weight:700;color:#c85f0a;text-align:center;margin:6px 0;">SOFTWARE</div>
+        <div style="font-size:.85rem;">Son las instrucciones que <strong>no se pueden tocar</strong>. La mente de la tarjeta.</div>
+        <ul style="font-size:.83rem;margin-top:8px;padding-left:16px;">
+          <li>Código en bloques</li><li>Programas</li><li>Instrucciones</li><li>Lógica</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Partes del Micro:bit -->
+  <div class="card">
+    <h2>🔍 Partes del Micro:bit</h2>
+    <div class="microbit-diagram">
+      <div class="microbit-svg-wrap">
+        <!-- Representación visual del Micro:bit -->
+        <svg width="200" height="200" viewBox="0 0 200 200">
+          <!-- Cuerpo -->
+          <rect x="20" y="30" width="160" height="130" rx="12" fill="#1a1c22" stroke="#555" stroke-width="2"/>
+          <!-- LED grid 5x5 -->
+          <g fill="#ff3300">
+            <circle cx="60" cy="70" r="5"/> <circle cx="80" cy="70" r="5"/> <circle cx="100" cy="70" r="5"/> <circle cx="120" cy="70" r="5"/> <circle cx="140" cy="70" r="5"/>
+            <circle cx="60" cy="90" r="5"/> <circle cx="80" cy="90" r="5"/> <circle cx="100" cy="90" r="5"/> <circle cx="120" cy="90" r="5"/> <circle cx="140" cy="90" r="5"/>
+            <circle cx="60" cy="110" r="5"/> <circle cx="80" cy="110" r="5"/> <circle cx="100" cy="110" r="5"/> <circle cx="120" cy="110" r="5"/> <circle cx="140" cy="110" r="5"/>
+          </g>
+          <!-- Botones -->
+          <circle cx="30" cy="90" r="10" fill="#333" stroke="#888" stroke-width="1.5"/>
+          <text x="30" y="94" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">A</text>
+          <circle cx="170" cy="90" r="10" fill="#333" stroke="#888" stroke-width="1.5"/>
+          <text x="170" y="94" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">B</text>
+          <!-- Pines -->
+          <rect x="20" y="158" width="160" height="14" rx="3" fill="#555"/>
+          <rect x="38" y="158" width="12" height="18" rx="2" fill="#888"/>
+          <rect x="90" y="158" width="12" height="18" rx="2" fill="#888"/>
+          <rect x="142" y="158" width="12" height="18" rx="2" fill="#888"/>
+          <!-- USB -->
+          <rect x="80" y="22" width="40" height="12" rx="3" fill="#888"/>
+          <!-- Labels -->
+          <text x="100" y="135" text-anchor="middle" font-size="7" fill="#888">micro:bit</text>
+        </svg>
+      </div>
+      <div class="partes-lista">
+        <div class="parte-item">
+          <div class="parte-num">1</div>
+          <div class="parte-texto">
+            <div class="parte-nombre">Luces LED (5×5)</div>
+            <div class="parte-desc">Muestran dibujos, letras y números. Como una pantalla pequeña.</div>
+          </div>
+        </div>
+        <div class="parte-item">
+          <div class="parte-num">2</div>
+          <div class="parte-texto">
+            <div class="parte-nombre">Botones A y B</div>
+            <div class="parte-desc">Envían señales al presionarlos. Como un interruptor.</div>
+          </div>
+        </div>
+        <div class="parte-item">
+          <div class="parte-num">3</div>
+          <div class="parte-texto">
+            <div class="parte-nombre">Sensor de Luz</div>
+            <div class="parte-desc">Siente si hay mucha o poca luz. Como tus ojos.</div>
+          </div>
+        </div>
+        <div class="parte-item">
+          <div class="parte-num">4</div>
+          <div class="parte-texto">
+            <div class="parte-nombre">Acelerómetro</div>
+            <div class="parte-desc">Siente si la tarjeta se mueve o sacude. Como tu equilibrio.</div>
+          </div>
+        </div>
+        <div class="parte-item">
+          <div class="parte-num">5</div>
+          <div class="parte-texto">
+            <div class="parte-nombre">Puerto USB</div>
+            <div class="parte-desc">Conecta la tarjeta al computador para cargar programas (.hex).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MakeCode -->
+  <div class="card azul">
+    <h2>💻 Editor MakeCode · makecode.microbit.org</h2>
+    <p>MakeCode es el sitio web donde programas tu Micro:bit usando <strong>bloques de colores</strong>. No necesitas escribir código; solo arrastras y conectas piezas.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:14px;">
+      <div style="background:#fff;border:2px solid var(--gris-borde);border-radius:10px;padding:14px;">
+        <div style="font-size:1.2rem;margin-bottom:6px;">🖥️</div>
+        <div style="font-weight:700;font-size:.9rem;color:var(--azul);">Simulador</div>
+        <div style="font-size:.83rem;margin-top:4px;">Prueba tu programa en una tarjeta virtual antes de usar la real.</div>
+      </div>
+      <div style="background:#fff;border:2px solid var(--gris-borde);border-radius:10px;padding:14px;">
+        <div style="font-size:1.2rem;margin-bottom:6px;">🧱</div>
+        <div style="font-weight:700;font-size:.9rem;color:var(--azul);">Bloques</div>
+        <div style="font-size:.83rem;margin-top:4px;">Herramientas organizadas por categorías: Básico, Input, Loops, Logic…</div>
+      </div>
+      <div style="background:#fff;border:2px solid var(--gris-borde);border-radius:10px;padding:14px;">
+        <div style="font-size:1.2rem;margin-bottom:6px;">⬇️</div>
+        <div style="font-weight:700;font-size:.9rem;color:var(--azul);">Descargar (.hex)</div>
+        <div style="font-size:.83rem;margin-top:4px;">Descarga el archivo y arrástralo a la unidad MICROBIT para cargarlo.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Al iniciar vs Para siempre -->
+  <div class="card naranja">
+    <h2>🔁 Al Iniciar vs Para Siempre</h2>
+    <p>Este es uno de los conceptos más importantes de MakeCode:</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;">
+      <div style="flex:1;min-width:180px;background:#fff;border:2px solid #c85f0a;border-radius:10px;padding:14px;">
+        <div style="font-weight:700;color:#c85f0a;font-size:.95rem;">🟠 Al Iniciar</div>
+        <div style="font-size:.85rem;margin-top:6px;">Las instrucciones se ejecutan <strong>una sola vez</strong>, cuando la tarjeta enciende.</div>
+        <div style="background:#fdf0e6;border-radius:6px;padding:8px;margin-top:8px;font-size:.8rem;font-style:italic;">Ejemplo: mostrar "Hola" una sola vez al encender.</div>
+      </div>
+      <div style="flex:1;min-width:180px;background:#fff;border:2px solid var(--azul);border-radius:10px;padding:14px;">
+        <div style="font-weight:700;color:var(--azul);font-size:.95rem;">🔵 Para Siempre</div>
+        <div style="font-size:.85rem;margin-top:6px;">Las instrucciones se repiten <strong>continuamente</strong> mientras la tarjeta esté encendida.</div>
+        <div style="background:var(--azul-claro);border-radius:6px;padding:8px;margin-top:8px;font-size:.8rem;font-style:italic;">Ejemplo: revisar el sensor de luz cada segundo.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Micro:bit -->
+  <div class="card morado">
+    <h2>🎯 Ejercicio Micro:bit · ¿Cuál sensor usarías?</h2>
+    <p>Lee cada situación y elige el sensor correcto del Micro:bit:</p>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px;">
+
+      <div class="quiz-pregunta">
+        <p>🌀 Quieres que el Micro:bit muestre un corazón cuando lo agitas. ¿Qué parte del hardware detecta ese movimiento?</p>
+        <div class="opciones">
+          <label class="opcion"><input type="radio" name="mb1" value="a"> Sensor de Luz</label>
+          <label class="opcion"><input type="radio" name="mb1" value="b"> Acelerómetro</label>
+          <label class="opcion"><input type="radio" name="mb1" value="c"> Botón A</label>
+        </div>
+        <button class="btn-verificar" onclick="verificarODS('mb1','b','fb-mb1')">Verificar</button>
+        <div id="fb-mb1" class="feedback"></div>
+      </div>
+
+      <div class="quiz-pregunta">
+        <p>🌙 Para el proyecto de riego nocturno (ODS 6), ¿qué sensor debe detectar que llegó la noche?</p>
+        <div class="opciones">
+          <label class="opcion"><input type="radio" name="mb2" value="a"> Acelerómetro</label>
+          <label class="opcion"><input type="radio" name="mb2" value="b"> Botón B</label>
+          <label class="opcion"><input type="radio" name="mb2" value="c"> Sensor de Luz</label>
+        </div>
+        <button class="btn-verificar" onclick="verificarODS('mb2','c','fb-mb2')">Verificar</button>
+        <div id="fb-mb2" class="feedback"></div>
+      </div>
+
+      <div class="quiz-pregunta">
+        <p>🌡️ Para el Monitoreo de Cultivos (ODS 15) que alerta cuando hace mucho calor, ¿qué sensor se usa?</p>
+        <div class="opciones">
+          <label class="opcion"><input type="radio" name="mb3" value="a"> Sensor de Temperatura interno</label>
+          <label class="opcion"><input type="radio" name="mb3" value="b"> Luces LED</label>
+          <label class="opcion"><input type="radio" name="mb3" value="c"> Puerto USB</label>
+        </div>
+        <button class="btn-verificar" onclick="verificarODS('mb3','a','fb-mb3')">Verificar</button>
+        <div id="fb-mb3" class="feedback"></div>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SECCIÓN 4: ESCENARIOS
+═══════════════════════════════════════════════ -->
+<section class="tab-content" id="tab-escenarios">
+
+  <div class="card">
+    <h2>🧠 Escenarios de Pensamiento Crítico y Computacional</h2>
+    <p>En esta sección pondrás a prueba tu capacidad de <strong>analizar situaciones reales</strong>, diseñar soluciones y justificarlas. Este tipo de preguntas aparecen en la prueba de saberes.</p>
+  </div>
+
+  <!-- Escenario 1 -->
+  <div class="escenario">
+    <div class="titulo">📖 Escenario 1 · Lectura y Análisis</div>
+    <p style="font-size:.9rem;margin-bottom:10px;">
+      <em>"En el colegio CASD, la profesora de biología pide a los estudiantes diseñar un sistema para cuidar las plantas del jardín. El sistema debe regar las plantas <strong>solo de noche</strong> para ahorrar agua (ODS 6), y enviar una alerta si la temperatura supera los 35°C (ODS 15). El presupuesto es limitado."</em>
+    </p>
+    <strong style="font-size:.88rem;color:var(--naranja);">A. ¿Qué componentes de hardware del Micro:bit necesitarías para este sistema? Justifica.</strong>
+    <textarea placeholder="Escribe tu respuesta aquí... Piensa: ¿qué detecta cada sensor? ¿qué muestra la tarjeta?"></textarea>
+    <strong style="font-size:.88rem;color:var(--naranja);margin-top:12px;display:block;">B. Describe la lógica Si/Entonces para el sensor de temperatura:</strong>
+    <textarea placeholder="Si la temperatura es mayor a 35°C, entonces..."></textarea>
+    <strong style="font-size:.88rem;color:var(--naranja);margin-top:12px;display:block;">C. ¿Por qué es importante que este sistema funcione en 'Para Siempre' y no en 'Al Iniciar'?</strong>
+    <textarea placeholder="Piensa en qué pasaría con 'Al Iniciar'..."></textarea>
+    <details style="margin-top:14px;border:1px solid #e8b87a;border-radius:8px;padding:10px;">
+      <summary style="cursor:pointer;font-weight:700;color:var(--naranja);font-size:.88rem;">💡 Ver pistas (abrir solo si lo necesitas)</summary>
+      <div style="font-size:.85rem;margin-top:8px;color:#555;">
+        <strong>A.</strong> Necesitas: Sensor de luz (para detectar noche), Sensor de temperatura (para alerta de calor), LEDs (para mostrar la alerta), Pines de conexión (para conectar el servomotor de riego).<br>
+        <strong>B.</strong> Si temperatura > 35°C → Mostrar "X" en LEDs como alerta. Si temperatura ≤ 35°C → Mostrar "✓" (todo bien).<br>
+        <strong>C.</strong> Debe ser "Para Siempre" porque el sensor necesita revisar la temperatura y la luz <em>constantemente</em>. Con "Al Iniciar" solo revisaría una vez y dejaría de funcionar.
+      </div>
+    </details>
+  </div>
+
+  <!-- Escenario 2 -->
+  <div class="escenario">
+    <div class="titulo">🔷 Escenario 2 · Diseña el Diagrama de Flujo</div>
+    <p style="font-size:.9rem;margin-bottom:10px;">
+      <em>"Juan quiere ver un video en su celular, pero la pantalla está negra. Primero intenta encender la pantalla. Si no enciende, verifica si tiene batería. Si no tiene batería, lo pone a cargar. Si sí tiene batería, lo lleva al técnico. Cuando la pantalla funcione, ve el video y termina."</em>
+    </p>
+    <strong style="font-size:.88rem;color:var(--naranja);">A. Identifica cuántos rombos de decisión tiene este diagrama y escribe las preguntas que van en cada uno:</strong>
+    <textarea placeholder="Rombo 1: ¿...? / Rombo 2: ¿...?"></textarea>
+    <strong style="font-size:.88rem;color:var(--naranja);margin-top:12px;display:block;">B. ¿Qué figura usarías para 'Ver el video'? ¿Por qué?</strong>
+    <textarea placeholder="Usaría un... porque..."></textarea>
+    <strong style="font-size:.88rem;color:var(--naranja);margin-top:12px;display:block;">C. ¿Cuántas salidas posibles tiene este diagrama? Descríbelas.</strong>
+    <textarea placeholder="Las posibles salidas son..."></textarea>
+    <details style="margin-top:14px;border:1px solid #e8b87a;border-radius:8px;padding:10px;">
+      <summary style="cursor:pointer;font-weight:700;color:var(--naranja);font-size:.88rem;">💡 Ver pistas</summary>
+      <div style="font-size:.85rem;margin-top:8px;color:#555;">
+        <strong>A.</strong> Hay 2 rombos: 1) "¿La pantalla enciende?" 2) "¿Tiene batería?"<br>
+        <strong>B.</strong> Rectángulo, porque "Ver el video" es una acción/proceso que realiza Juan.<br>
+        <strong>C.</strong> Hay 3 caminos al fin: ver el video, poner a cargar y luego ver el video, llevar al técnico.
+      </div>
+    </details>
+  </div>
+
+  <!-- Escenario 3: Interdisciplinar -->
+  <div class="escenario">
+    <div class="titulo">🌍 Escenario 3 · Interdisciplinar (Ciencias + Informática + Ética)</div>
+    <p style="font-size:.9rem;margin-bottom:10px;">
+      <em>"Una empresa quiere instalar sensores Micro:bit en el río Magdalena para monitorear la calidad del agua (ODS 6). Sin embargo, los datos recopilados también podrían usarse para vigilar las actividades de las comunidades ribereñas sin su consentimiento."</em>
+    </p>
+    <strong style="font-size:.88rem;color:var(--naranja);">A. ¿Qué ventajas tiene este proyecto para el ODS 6?</strong>
+    <textarea placeholder="Las ventajas son..."></textarea>
+    <strong style="font-size:.88rem;color:var(--naranja);margin-top:12px;display:block;">B. ¿Qué problema ético identificas en el uso de esta tecnología?</strong>
+    <textarea placeholder="El problema ético es..."></textarea>
+    <strong style="font-size:.88rem;color:var(--naranja);margin-top:12px;display:block;">C. Propón una solución que permita usar la tecnología de forma responsable:</strong>
+    <textarea placeholder="Una solución responsable sería..."></textarea>
+  </div>
+
+  <!-- Escenario 4: Pensamiento computacional -->
+  <div class="escenario">
+    <div class="titulo">⚙️ Escenario 4 · Descomponer un Problema</div>
+    <p style="font-size:.9rem;margin-bottom:10px;">
+      Una habilidad clave del <strong>pensamiento computacional</strong> es <em>descomponer</em> un problema grande en pasos pequeños. Tu reto es descomponer esta situación:
+    </p>
+    <p style="font-size:.9rem;background:#fff3e6;padding:10px;border-radius:8px;margin-bottom:10px;">
+      <em>🎯 Diseña un sistema que permita a un estudiante saber si puede salir al recreo. Las reglas son: solo puede salir si terminó las tareas del día Y si no está lloviendo.</em>
+    </p>
+    <strong style="font-size:.88rem;color:var(--naranja);">A. Lista los pasos del algoritmo en orden lógico (mínimo 5 pasos):</strong>
+    <textarea placeholder="Paso 1: Inicio&#10;Paso 2: Preguntar...&#10;Paso 3: Si... entonces...&#10;..."></textarea>
+    <strong style="font-size:.88rem;color:var(--naranja);margin-top:12px;display:block;">B. ¿Cuántos rombos necesita este diagrama? ¿Cuáles son las condiciones?</strong>
+    <textarea placeholder="Necesita... rombos. Las condiciones son..."></textarea>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SECCIÓN 5: QUIZ FINAL
+═══════════════════════════════════════════════ -->
+<section class="tab-content" id="tab-quiz">
+
+  <div class="card">
+    <h2>✅ Quiz Final · Prueba tus Conocimientos</h2>
+    <p>Responde todas las preguntas y verifica tu puntaje al final. Este quiz cubre los tres temas del período.</p>
+    <div style="background:var(--verde-claro);border-radius:8px;padding:12px;margin-top:10px;font-size:.88rem;">
+      ⏱️ <strong>Consejo:</strong> Lee cada pregunta con calma. Recuerda los conceptos de las guías antes de seleccionar.
+    </div>
+  </div>
+
+  <div id="quiz-container">
+    <!-- Q1 -->
+    <div class="quiz-pregunta" data-q="1">
+      <p>1. ¿Qué símbolo representa el INICIO y el FINAL en un diagrama de flujo?</p>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="q1" value="a"> Rectángulo</label>
+        <label class="opcion"><input type="radio" name="q1" value="b"> Rombo</label>
+        <label class="opcion"><input type="radio" name="q1" value="c"> Óvalo</label>
+        <label class="opcion"><input type="radio" name="q1" value="d"> Flecha</label>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-pregunta" data-q="2">
+      <p>2. Un diagrama de flujo que solo tiene rectángulos y óvalos (sin rombos), ¿qué tipo de estructura representa?</p>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="q2" value="a"> Una estructura de decisión</label>
+        <label class="opcion"><input type="radio" name="q2" value="b"> Una secuencia lineal sin decisiones</label>
+        <label class="opcion"><input type="radio" name="q2" value="c"> Un bucle o ciclo repetitivo</label>
+        <label class="opcion"><input type="radio" name="q2" value="d"> Un algoritmo incompleto</label>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-pregunta" data-q="3">
+      <p>3. ¿Cuál es la "Regla de Oro" para distinguir Hardware de Software?</p>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="q3" value="a"> El hardware es caro; el software es gratis</label>
+        <label class="opcion"><input type="radio" name="q3" value="b"> El hardware lo puedes tocar con las manos; el software son instrucciones que no se pueden tocar</label>
+        <label class="opcion"><input type="radio" name="q3" value="c"> El hardware funciona sin software</label>
+        <label class="opcion"><input type="radio" name="q3" value="d"> El software es la pantalla; el hardware es el código</label>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-pregunta" data-q="4">
+      <p>4. El ODS 6 busca garantizar:</p>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="q4" value="a"> Educación de calidad para todos</label>
+        <label class="opcion"><input type="radio" name="q4" value="b"> Agua limpia y saneamiento para todos</label>
+        <label class="opcion"><input type="radio" name="q4" value="c"> Vida de ecosistemas terrestres</label>
+        <label class="opcion"><input type="radio" name="q4" value="d"> Ciudades y comunidades sostenibles</label>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-pregunta" data-q="5">
+      <p>5. ¿Qué parte del Micro:bit detecta cuando la tarjeta se agita o mueve?</p>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="q5" value="a"> Sensor de Luz</label>
+        <label class="opcion"><input type="radio" name="q5" value="b"> Botón A</label>
+        <label class="opcion"><input type="radio" name="q5" value="c"> Acelerómetro</label>
+        <label class="opcion"><input type="radio" name="q5" value="d"> Puerto USB</label>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="quiz-pregunta" data-q="6">
+      <p>6. En MakeCode, ¿qué bloque ejecuta instrucciones UNA sola vez al encender la tarjeta?</p>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="q6" value="a"> Para siempre</label>
+        <label class="opcion"><input type="radio" name="q6" value="b"> Al iniciar</label>
+        <label class="opcion"><input type="radio" name="q6" value="c"> Cuando se presione A</label>
+        <label class="opcion"><input type="radio" name="q6" value="d"> Repetir 10 veces</label>
+      </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="quiz-pregunta" data-q="7">
+      <p>7. En el proyecto de Riego Automático (ODS 6), el Micro:bit activa el riego cuando detecta oscuridad. ¿Qué tipo de estructura de programación usa?</p>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="q7" value="a"> Secuencia lineal</label>
+        <label class="opcion"><input type="radio" name="q7" value="b"> Estructura de decisión (Si/Entonces)</label>
+        <label class="opcion"><input type="radio" name="q7" value="c"> Solo un bucle sin condición</label>
+        <label class="opcion"><input type="radio" name="q7" value="d"> Solo el bloque Al Iniciar</label>
+      </div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="quiz-pregunta" data-q="8">
+      <p>8. Lee el siguiente enunciado: <em>"Si el estudiante entregó la tarea, entonces puede ir al recreo; de lo contrario, debe quedarse terminándola."</em> ¿Qué símbolo del diagrama de flujo representa la condición en cursiva?</p>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="q8" value="a"> Rectángulo</label>
+        <label class="opcion"><input type="radio" name="q8" value="b"> Paralelogramo</label>
+        <label class="opcion"><input type="radio" name="q8" value="c"> Rombo</label>
+        <label class="opcion"><input type="radio" name="q8" value="d"> Óvalo</label>
+      </div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="quiz-pregunta" data-q="9">
+      <p>9. ¿Cuál es la extensión del archivo que se carga en el Micro:bit desde MakeCode?</p>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="q9" value="a"> .pdf</label>
+        <label class="opcion"><input type="radio" name="q9" value="b"> .hex</label>
+        <label class="opcion"><input type="radio" name="q9" value="c"> .mp3</label>
+        <label class="opcion"><input type="radio" name="q9" value="d"> .docx</label>
+      </div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="quiz-pregunta" data-q="10">
+      <p>10. Un estudiante afirma: <em>"Programé el sensor de temperatura en el bloque 'Al Iniciar', pero el sistema solo mide la temperatura cuando enciendo la tarjeta y después no vuelve a revisar."</em> ¿Cuál es el error y cómo se corrige?</p>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="q10" value="a"> El error es el sensor; debe usar el botón A</label>
+        <label class="opcion"><input type="radio" name="q10" value="b"> Debe mover la lógica al bloque "Para siempre" para que revise continuamente</label>
+        <label class="opcion"><input type="radio" name="q10" value="c"> Debe descargar de nuevo el archivo .hex</label>
+        <label class="opcion"><input type="radio" name="q10" value="d"> No hay error; el comportamiento es correcto</label>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;align-items:center;">
+    <button class="btn-verificar" onclick="calcularQuiz()" style="font-size:1rem;padding:14px 28px;">🎯 Ver mi puntaje final</button>
+    <button class="btn-reset" onclick="resetQuiz()">🔄 Reiniciar quiz</button>
+  </div>
+
+  <div id="puntaje-final" style="display:none;">
+    <h2>🏆 Tu resultado</h2>
+    <div class="gran-numero" id="puntaje-numero">0/10</div>
+    <div id="puntaje-mensaje" style="font-size:1rem;opacity:.9;margin-bottom:12px;"></div>
+    <div class="barra-progreso"><div class="barra-fill" id="barra" style="width:0%"></div></div>
+    <div id="revision-detalle" style="margin-top:18px;text-align:left;"></div>
+    <!-- Botón exportar -->
+    <div style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.2);">
+      <p style="font-size:.88rem;opacity:.85;margin-bottom:12px;">📤 Comparte tus respuestas con tu docente:</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+        <button class="btn-copiar" onclick="abrirReporte()">📋 Ver reporte completo</button>
+        <button class="btn-email" onclick="enviarEmail()">✉️ Enviar por correo</button>
+        <button id="btn-sheets" onclick="enviarASheets()" style="background:#0f9d58;color:#fff;border:none;border-radius:8px;padding:11px 22px;font-size:.9rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" fill="white" opacity=".2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+          Guardar en Google Sheets
+        </button>
+      </div>
+      <div id="sheets-status" style="margin-top:12px;font-size:.86rem;display:none;"></div>
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<!-- ── MODAL REPORTE ─────────────────────────────── -->
+<div class="modal-overlay" id="modal-reporte" style="display:none;" onclick="if(event.target===this)cerrarModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>📋 Reporte de Respuestas · Grado 9° Informática</h3>
+      <button class="modal-close" onclick="cerrarModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-contenido">
+      <!-- llenado dinámico -->
+    </div>
+    <div style="padding:0 24px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <button class="btn-copiar" onclick="copiarReporte()">📋 Copiar texto</button>
+      <button class="btn-email" onclick="enviarEmail()">✉️ Enviar por correo</button>
+      <span class="copiado-msg" id="copiado-msg">¡Copiado!</span>
+      <button class="btn-reset" onclick="cerrarModal()" style="margin-left:auto;">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Configuración ───────────────────────────────────────────────
+const EMAIL_DOCENTE  = 'luchosuarez342@gmail.com';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby4p1arJjCpEVHl4bguNnVfZYSsgDuo6NF5pEaxvVuywHnna1pwcHyuHBq7S8DmUMQD/exec';
+
+// ── Navegación ──────────────────────────────────
+function cambiarTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// ── Drag & Drop Simbología ───────────────────────
+let dragged = null;
+function dragStart(e) {
+  dragged = e.target;
+  e.dataTransfer.setData('text', e.target.dataset.val);
+}
+function drop(e, zona) {
+  e.preventDefault();
+  zona.classList.remove('over');
+  if (!dragged) return;
+  const espera = zona.dataset.espera;
+  const val = dragged.dataset.val;
+  const chip = dragged.cloneNode(true);
+  chip.draggable = false;
+  chip.style.cursor = 'default';
+  if (val === espera) {
+    chip.classList.add('correcto');
+    dragged.style.opacity = '0.4';
+    dragged.draggable = false;
+  } else {
+    chip.classList.add('incorrecto');
+    setTimeout(() => zona.removeChild(chip), 1200);
+  }
+  // limpiar zona si ya tenía uno
+  zona.querySelectorAll('.drag-chip').forEach(c => zona.removeChild(c));
+  zona.appendChild(chip);
+  verificarDragCompleto();
+}
+function verificarDragCompleto() {
+  const zonas = document.querySelectorAll('[data-espera]');
+  let correctos = 0;
+  zonas.forEach(z => {
+    const chip = z.querySelector('.drag-chip.correcto');
+    if (chip) correctos++;
+  });
+  const fb = document.getElementById('fb-drag');
+  if (correctos === 5) {
+    fb.className = 'feedback ok';
+    fb.textContent = '🎉 ¡Excelente! Relacionaste correctamente todos los símbolos.';
+  } else if (correctos > 0) {
+    fb.className = 'feedback ok';
+    fb.textContent = `✅ ${correctos}/5 correctos. Sigue intentando con los demás.`;
+  }
+}
+
+// ── Blancos Diagrama de flujo ──────────────────
+const respBlancos = {b1:'algoritmo', b2:'decisiones', b3:'flechas', b4:'lógica', b5:'procesos'};
+function verificarBlanco() {
+  let ok = 0, total = 5;
+  Object.keys(respBlancos).forEach(id => {
+    const sel = document.getElementById(id);
+    if (sel && sel.value === respBlancos[id]) ok++;
+  });
+  const fb = document.getElementById('fb-blancos');
+  if (ok === total) {
+    fb.className = 'feedback ok';
+    fb.textContent = '🎉 ¡Perfecto! Completaste todos los conceptos correctamente.';
+  } else if (ok > 0) {
+    fb.className = 'feedback ok';
+    fb.textContent = `✅ ${ok}/${total} correctos. Revisa los que están en rojo.`;
+  }
+}
+
+// ── ODS y Micro:bit quizzes ─────────────────────
+function verificarODS(nombre, correcto, fbId) {
+  const sel = document.querySelector(`input[name="${nombre}"]:checked`);
+  const fb = document.getElementById(fbId);
+  if (!sel) { fb.className='feedback mal'; fb.textContent='⚠️ Selecciona una opción primero.'; return; }
+  const opciones = document.querySelectorAll(`input[name="${nombre}"]`);
+  opciones.forEach(o => {
+    const lbl = o.closest('.opcion');
+    if (o.value === correcto) lbl.classList.add('correcta');
+    else if (o.checked) lbl.classList.add('incorrecta');
+    o.disabled = true;
+  });
+  if (sel.value === correcto) {
+    fb.className = 'feedback ok'; fb.textContent = '✅ ¡Correcto! Muy bien.';
+  } else {
+    fb.className = 'feedback mal'; fb.textContent = '❌ No es correcto. Revisa la respuesta marcada en verde.';
+  }
+}
+
+// ── Quiz Final ──────────────────────────────────
+const respuestas = {q1:'c',q2:'b',q3:'b',q4:'b',q5:'c',q6:'b',q7:'b',q8:'c',q9:'b',q10:'b'};
+const explicaciones = {
+  q1: 'El óvalo (elipse) representa siempre el inicio y el final de un diagrama.',
+  q2: 'Sin rombos no hay decisiones, por lo que el flujo es una secuencia lineal directa.',
+  q3: 'La regla de oro: Hardware = lo que tocas; Software = instrucciones que no se tocan.',
+  q4: 'ODS 6 = Agua Limpia y Saneamiento. ODS 15 = Vida de Ecosistemas Terrestres.',
+  q5: 'El acelerómetro detecta el movimiento y la orientación de la tarjeta.',
+  q6: 'El bloque "Al iniciar" ejecuta una sola vez cuando enciende la tarjeta.',
+  q7: 'La condición Si/Entonces (Si oscuro → activar riego) es una estructura de decisión.',
+  q8: 'Una condición "Si... entonces... de lo contrario..." siempre va en un rombo.',
+  q9: 'MakeCode genera archivos .hex que se arrastran a la unidad MICROBIT.',
+  q10: '"Para siempre" hace que el sensor revise continuamente, no una sola vez.'
+};
+
+function calcularQuiz() {
+  let puntaje = 0;
+  const detalles = [];
+  Object.keys(respuestas).forEach(q => {
+    const sel = document.querySelector(`input[name="${q}"]:checked`);
+    const correcta = respuestas[q];
+    const correcto = sel && sel.value === correcta;
+    if (correcto) puntaje++;
+    // Colorear opciones
+    document.querySelectorAll(`input[name="${q}"]`).forEach(o => {
+      const lbl = o.closest('.opcion');
+      if (o.value === correcta) lbl.classList.add('correcta');
+      else if (o.checked && !correcto) lbl.classList.add('incorrecta');
+      o.disabled = true;
+    });
+    detalles.push({q, correcto, exp: explicaciones[q]});
+  });
+
+  const pct = Math.round(puntaje/10*100);
+  const el = document.getElementById('puntaje-final');
+  el.style.display = 'block';
+  document.getElementById('puntaje-numero').textContent = `${puntaje}/10`;
+  let msg = puntaje >= 9 ? '🌟 ¡Excelente! Dominas los temas del período.' :
+            puntaje >= 7 ? '💪 ¡Muy bien! Repasa los temas donde fallaste.' :
+            puntaje >= 5 ? '📖 Vas bien, pero necesitas repasar un poco más.' :
+                           '🔄 Revisa las guías con calma y vuelve a intentarlo.';
+  document.getElementById('puntaje-mensaje').textContent = msg;
+  setTimeout(() => { document.getElementById('barra').style.width = pct + '%'; }, 100);
+
+  let html = '<div style="background:rgba(255,255,255,.12);border-radius:10px;padding:14px;font-size:.85rem;">';
+  html += '<div style="font-weight:700;font-size:.95rem;margin-bottom:10px;">📋 Revisión pregunta por pregunta:</div>';
+  detalles.forEach((d, i) => {
+    html += `<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.15);display:flex;gap:8px;align-items:flex-start;">
+      <span>${d.correcto ? '✅' : '❌'}</span>
+      <div><strong>Pregunta ${i+1}:</strong> ${d.exp}</div>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('revision-detalle').innerHTML = html;
+  el.scrollIntoView({behavior:'smooth'});
+}
+
+function resetQuiz() {
+  document.querySelectorAll('#quiz-container input[type=radio]').forEach(i => {
+    i.checked = false; i.disabled = false;
+  });
+  document.querySelectorAll('#quiz-container .opcion').forEach(o => {
+    o.classList.remove('correcta','incorrecta','seleccionada');
+  });
+  document.getElementById('puntaje-final').style.display = 'none';
+  document.getElementById('barra').style.width = '0%';
+}
+
+// Highlight on click
+document.addEventListener('change', e => {
+  if (e.target.type === 'radio') {
+    const name = e.target.name;
+    document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+      r.closest('.opcion').classList.remove('seleccionada');
+    });
+    e.target.closest('.opcion').classList.add('seleccionada');
+  }
+});
+
+// ── Registro del estudiante ─────────────────────
+function actualizarRegistro() {
+  const nombre = document.getElementById('est-nombre').value.trim();
+  const grado  = document.getElementById('est-grado').value;
+  const ok     = document.getElementById('registro-ok');
+  const aviso  = document.getElementById('aviso-registro');
+  if (nombre.length > 3 && grado) {
+    ok.style.display = 'flex';
+    aviso.style.display = 'none';
+  } else {
+    ok.style.display = 'none';
+    aviso.style.display = 'block';
+  }
+}
+
+// ── Recopilar TODAS las respuestas ─────────────
+function recopilarRespuestas() {
+  const nombre = document.getElementById('est-nombre').value.trim() || '(sin nombre)';
+  const grado  = document.getElementById('est-grado').value || '(sin grado)';
+  const ahora  = new Date().toLocaleString('es-CO', {timeZone:'America/Bogota'});
+
+  // Quiz final
+  const etiquetasQuiz = {
+    q1:'¿Qué símbolo representa INICIO/FIN?',
+    q2:'Diagrama sin rombos ¿qué estructura es?',
+    q3:'Regla de Oro Hardware/Software',
+    q4:'ODS 6 garantiza...',
+    q5:'¿Qué parte detecta agitación en Micro:bit?',
+    q6:'¿Qué bloque ejecuta una sola vez?',
+    q7:'Riego automático usa qué estructura',
+    q8:'¿Qué símbolo va en la condición?',
+    q9:'Extensión del archivo que carga en Micro:bit',
+    q10:'Error en el bloque Al Iniciar para sensor'
+  };
+  const respuestasTexto = {q1:'Óvalo',q2:'Secuencia lineal sin decisiones',q3:'Hardware=tocar / Software=instrucciones',q4:'Agua Limpia y Saneamiento',q5:'Acelerómetro',q6:'Al Iniciar',q7:'Si/Entonces (decisión)',q8:'Rombo',q9:'.hex',q10:'Mover al bloque Para siempre'};
+  const correctasQuiz = {q1:'c',q2:'b',q3:'b',q4:'b',q5:'c',q6:'b',q7:'b',q8:'c',q9:'b',q10:'b'};
+
+  let quizItems = [];
+  let aciertosQ = 0;
+  Object.keys(correctasQuiz).forEach((q,i) => {
+    const sel = document.querySelector(`input[name="${q}"]:checked`);
+    const val = sel ? sel.closest('.opcion').textContent.trim() : '— sin responder —';
+    const correcto = sel && sel.value === correctasQuiz[q];
+    if (correcto) aciertosQ++;
+    quizItems.push({ num: i+1, pregunta: etiquetasQuiz[q], respuesta: val, correcto });
+  });
+
+  // Ejercicio blancos (conceptos clave)
+  const blancos = [
+    {id:'b1', etiqueta:'Un diagrama es la rep. gráfica de un ___'},
+    {id:'b2', etiqueta:'El rombo representa las ___'},
+    {id:'b3', etiqueta:'Las ___ indican el sentido del flujo'},
+    {id:'b4', etiqueta:'Debe seguir una secuencia ___'},
+    {id:'b5', etiqueta:'Los rectángulos describen acciones o ___'},
+  ];
+  const respBl = {b1:'algoritmo',b2:'decisiones',b3:'flechas',b4:'lógica',b5:'procesos'};
+  let blancoItems = blancos.map(b => {
+    const el = document.getElementById(b.id);
+    const val = el ? el.value : '—';
+    return { etiqueta: b.etiqueta, respuesta: val, correcto: val === respBl[b.id] };
+  });
+
+  // Quiz ODS intermedios
+  const odsMinis = [
+    {name:'ods1', correcto:'15', label:'Cultivos: temperatura alta → ODS ?'},
+    {name:'ods2', correcto:'6',  label:'Riego: agua desperdiciada → ODS ?'},
+    {name:'mb1',  correcto:'b',  label:'Micro:bit agitado → sensor?'},
+    {name:'mb2',  correcto:'c',  label:'Riego nocturno → sensor?'},
+    {name:'mb3',  correcto:'a',  label:'Monitoreo calor → sensor?'},
+  ];
+  let odsMiniItems = odsMinis.map(o => {
+    const sel = document.querySelector(`input[name="${o.name}"]:checked`);
+    const val = sel ? sel.closest('.opcion').textContent.trim() : '— sin responder —';
+    return { etiqueta: o.label, respuesta: val, correcto: sel && sel.value === o.correcto };
+  });
+
+  // Escenarios (texto libre)
+  const textareas = document.querySelectorAll('.escenario textarea');
+  let escItems = [];
+  textareas.forEach((ta, i) => {
+    escItems.push({ num: i+1, texto: ta.value.trim() || '(sin respuesta)' });
+  });
+
+  return { nombre, grado, ahora, quizItems, aciertosQ, blancoItems, odsMiniItems, escItems };
+}
+
+// ── Generar HTML del modal ─────────────────────
+function abrirReporte() {
+  const d = recopilarRespuestas();
+  let html = '';
+
+  // Encabezado
+  html += `<div class="reporte-bloque" style="background:var(--verde-claro);border-color:var(--verde);">
+    <h4 style="color:var(--verde);">📌 Datos del Estudiante</h4>
+    <div class="reporte-item"><span class="ri-label">Nombre:</span><span class="ri-val">${d.nombre}</span></div>
+    <div class="reporte-item"><span class="ri-label">Grado:</span><span class="ri-val">${d.grado}</span></div>
+    <div class="reporte-item"><span class="ri-label">Fecha/hora:</span><span class="ri-val">${d.ahora}</span></div>
+    <div class="reporte-item"><span class="ri-label">Puntaje Quiz Final:</span><span class="ri-val" style="color:var(--verde);font-size:1.1rem;">${d.aciertosQ}/10</span></div>
+  </div>`;
+
+  // Quiz final
+  html += `<div class="reporte-bloque">
+    <h4>✅ Quiz Final (${d.aciertosQ}/10 correctas)</h4>`;
+  d.quizItems.forEach(it => {
+    const ic = it.correcto ? '✅' : '❌';
+    html += `<div class="reporte-item">
+      <span class="ri-label">${ic} P${it.num}:</span>
+      <span class="ri-val" style="color:${it.correcto?'var(--verde)':'var(--rojo)'};">${it.respuesta}</span>
+    </div>`;
+  });
+  html += '</div>';
+
+  // Conceptos clave
+  const okB = d.blancoItems.filter(b=>b.correcto).length;
+  html += `<div class="reporte-bloque">
+    <h4>📝 Conceptos Clave Diagramas (${okB}/5)</h4>`;
+  d.blancoItems.forEach(it => {
+    const ic = it.correcto ? '✅' : (it.respuesta ? '❌' : '⭕');
+    html += `<div class="reporte-item">
+      <span class="ri-label" style="font-size:.78rem;">${ic} ${it.etiqueta.substring(0,35)}…</span>
+      <span class="ri-val" style="color:${it.correcto?'var(--verde)':it.respuesta?'var(--rojo)':'#999'};">${it.respuesta || '—'}</span>
+    </div>`;
+  });
+  html += '</div>';
+
+  // Mini quizzes ODS + Micro:bit
+  const okOm = d.odsMiniItems.filter(o=>o.correcto).length;
+  html += `<div class="reporte-bloque">
+    <h4>🌿⚡ ODS y Micro:bit (${okOm}/5)</h4>`;
+  d.odsMiniItems.forEach(it => {
+    const ic = it.correcto ? '✅' : (it.respuesta.includes('sin responder') ? '⭕' : '❌');
+    html += `<div class="reporte-item">
+      <span class="ri-label" style="font-size:.78rem;">${ic} ${it.etiqueta}</span>
+      <span class="ri-val" style="color:${it.correcto?'var(--verde)':it.respuesta.includes('sin')?'#999':'var(--rojo)'};">${it.respuesta}</span>
+    </div>`;
+  });
+  html += '</div>';
+
+  // Escenarios
+  html += `<div class="reporte-bloque">
+    <h4>🧠 Respuestas de Escenarios</h4>`;
+  d.escItems.forEach(it => {
+    html += `<div class="reporte-item" style="flex-direction:column;gap:4px;">
+      <span class="ri-label">Escenario ${it.num}:</span>
+      <span class="ri-val" style="white-space:pre-wrap;font-size:.82rem;color:#333;">${it.texto}</span>
+    </div>`;
+  });
+  html += '</div>';
+
+  document.getElementById('modal-contenido').innerHTML = html;
+  document.getElementById('modal-reporte').style.display = 'flex';
+}
+
+function cerrarModal() {
+  document.getElementById('modal-reporte').style.display = 'none';
+}
+
+// ── Copiar reporte como texto plano ────────────
+function copiarReporte() {
+  const d = recopilarRespuestas();
+  let txt = `REPORTE REPASO · GRADO 9° INFORMÁTICA\n`;
+  txt += `${'─'.repeat(50)}\n`;
+  txt += `Estudiante : ${d.nombre}\n`;
+  txt += `Grado      : ${d.grado}\n`;
+  txt += `Fecha/Hora : ${d.ahora}\n`;
+  txt += `Puntaje Quiz Final: ${d.aciertosQ}/10\n\n`;
+
+  txt += `── QUIZ FINAL ──────────────────────────────\n`;
+  d.quizItems.forEach(it => {
+    txt += `${it.correcto?'✅':'❌'} P${it.num}: ${it.respuesta}\n`;
+  });
+
+  txt += `\n── CONCEPTOS CLAVE (DIAGRAMAS) ────────────\n`;
+  d.blancoItems.forEach(it => {
+    txt += `${it.correcto?'✅':'❌'} ${it.etiqueta} → ${it.respuesta}\n`;
+  });
+
+  txt += `\n── ODS Y MICRO:BIT ─────────────────────────\n`;
+  d.odsMiniItems.forEach(it => {
+    txt += `${it.correcto?'✅':'❌'} ${it.etiqueta} → ${it.respuesta}\n`;
+  });
+
+  txt += `\n── ESCENARIOS (RESPUESTAS ABIERTAS) ────────\n`;
+  d.escItems.forEach(it => {
+    txt += `\n[Escenario ${it.num}]\n${it.texto}\n`;
+  });
+
+  navigator.clipboard.writeText(txt).then(() => {
+    const msg = document.getElementById('copiado-msg');
+    msg.style.display = 'inline';
+    setTimeout(() => msg.style.display = 'none', 2500);
+  }).catch(() => {
+    alert('Para copiar: selecciona el texto del reporte manualmente.');
+  });
+}
+
+// ── Enviar al backend VPS ───────────────────────
+async function enviarASheets() {
+  const d = recopilarRespuestas();
+  if (d.nombre === '(sin nombre)' || d.grado === '(sin grado)') {
+    alert('⚠️ Completa tu nombre y grado antes de enviar.');
+    return;
+  }
+
+  const btn = document.getElementById('btn-sheets');
+  btn.disabled = true;
+  btn.textContent = '⏳ Guardando...';
+  mostrarSheetsStatus('info', '⏳ Enviando respuestas a la hoja de cálculo...');
+
+  const payload = {
+    ...d,
+    aciertosQuiz:      d.quizItems.filter(q => q.correcto).length,
+    aciertosConceptos: d.blancoItems.filter(b => b.correcto).length,
+    aciertosODS:       d.odsMiniItems.filter(o => o.correcto).length,
+  };
+
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode:   'no-cors',
+      body:   JSON.stringify(payload),
+    });
+    btn.textContent = '✅ ¡Guardado!';
+    btn.style.background = '#0d5c3e';
+    mostrarSheetsStatus('ok', '✅ Respuestas enviadas correctamente a la hoja de cálculo.');
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Guardar en hoja de cálculo';
+    btn.style.background = '#0f9d58';
+    mostrarSheetsStatus('error', `❌ Error al enviar: ${err.message}. Usa el botón de correo como alternativa.`);
+  }
+}
+
+function mostrarSheetsStatus(tipo, msg) {
+  const el = document.getElementById('sheets-status');
+  const colores = {
+    ok:    { bg:'#e8f5ee', color:'#0d5c3e', border:'var(--verde)' },
+    error: { bg:'#fdecea', color:'#8b1a1a', border:'var(--rojo)' },
+    info:  { bg:'#e8f0fb', color:'#1a5f9e', border:'var(--azul)' },
+  };
+  const c = colores[tipo] || colores.info;
+  el.style.cssText = `display:block;background:${c.bg};color:${c.color};border:2px solid ${c.border};border-radius:8px;padding:10px 14px;font-weight:600;`;
+  el.innerHTML = msg;
+}
+
+// ── Enviar por correo electrónico ──────────────
+function enviarEmail() {
+  const d = recopilarRespuestas();
+  if (d.nombre === '(sin nombre)' || d.grado === '(sin grado)') {
+    alert('⚠️ Por favor completa tu nombre y grado en la barra superior antes de enviar.');
+    return;
+  }
+  let body = `REPORTE REPASO · GRADO 9° INFORMÁTICA\n${'─'.repeat(50)}\nEstudiante : ${d.nombre}\nGrado      : ${d.grado}\nFecha/Hora : ${d.ahora}\nPuntaje Quiz Final: ${d.aciertosQ}/10\n\n`;
+  body += `── QUIZ FINAL ──────────────────────────────\n`;
+  d.quizItems.forEach(it => { body += `${it.correcto?'✓':'✗'} P${it.num}: ${it.respuesta}\n`; });
+  body += `\n── CONCEPTOS CLAVE ─────────────────────────\n`;
+  d.blancoItems.forEach(it => { body += `${it.correcto?'✓':'✗'} ${it.etiqueta} → ${it.respuesta}\n`; });
+  body += `\n── ODS Y MICRO:BIT ─────────────────────────\n`;
+  d.odsMiniItems.forEach(it => { body += `${it.correcto?'✓':'✗'} ${it.etiqueta} → ${it.respuesta}\n`; });
+  body += `\n── ESCENARIOS ──────────────────────────────\n`;
+  d.escItems.forEach(it => { body += `\n[Escenario ${it.num}]\n${it.texto}\n`; });
+
+  const asunto = encodeURIComponent(`Repaso G9° - ${d.nombre} - Grado ${d.grado} - ${d.aciertosQ}/10`);
+  const cuerpo = encodeURIComponent(body);
+  window.open(`mailto:${EMAIL_DOCENTE}?subject=${asunto}&body=${cuerpo}`);
+}
+</script>
+</body>
+</html>
